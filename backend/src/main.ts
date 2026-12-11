@@ -16,7 +16,9 @@
 
 import { env, validateEnv } from './config/env';
 import connectToDatabase from './database/mongo';
+import { createServer } from 'http';
 import app from './app';
+import { attachSocketServer } from './realtime/socket';
 
 // =============================================================================
 // SERVER STARTUP
@@ -59,7 +61,9 @@ async function startServer(): Promise<void> {
     // =========================================================================
     console.log('📋 Step 3/3: Starting HTTP server...');
 
-    app.listen(env.PORT, () => {
+    const httpServer = createServer(app);
+    attachSocketServer(httpServer);
+    httpServer.listen(env.PORT, () => {
       console.log('');
       console.log('═══════════════════════════════════════════════════════════════');
       console.log('  🎉 HackVengers Backend is running!');

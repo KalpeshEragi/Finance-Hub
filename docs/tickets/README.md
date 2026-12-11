@@ -17,7 +17,7 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 | T4 | Webhook `/aa/webhook/:secret` + verify + 15 s backup poll | T3 | ✅ |
 | T5 | Auto session → import (map + dedupe `externalId`) | T4 | ✅ |
 | T6 | EMI detector + `/emi`, `/confirm-loan`, `/sample` | T5 | ✅ (tenure via temp helper until K1) |
-| T7 | Socket.IO with JWT rooms + events | T3 | ⬜ |
+| T7 | Socket.IO with JWT rooms + events | T3 | ✅ |
 | T8 | Expo Connect bank screen (WebView, socket, errors) | T7, A1 | ⬜ |
 
 ## Kalpesh — loan engine
