@@ -18,7 +18,7 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 | T5 | Auto session → import (map + dedupe `externalId`) | T4 | ✅ |
 | T6 | EMI detector + `/emi`, `/confirm-loan`, `/sample` | T5 | ✅ (tenure via temp helper until K1) |
 | T7 | Socket.IO with JWT rooms + events | T3 | ✅ |
-| T8 | Expo Connect bank screen (WebView, socket, errors) | T7, A1 | ⬜ |
+| T8 | Expo Connect bank screen (WebView, socket, errors) | T7, A1 | 🟨 built; sample flow OK on web; real phone + Setu approval not yet tested |
 
 ## Kalpesh — loan engine
 | ID | Title | Depends | Status |
@@ -86,6 +86,9 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 - Mobile input → WebView → close on `redirectUrl` → waiting state → EMI card (Yes/No) → balance + rate form → go to A2.
 - Socket listen; on reconnect `GET /aa/consents/:id`. Errors + Try again. "Use sample data".
 - **Done:** works on phone via Expo Go against Render.
+- **11 Dec:** `mobile/src/app/(app)/connect.tsx`. Steps: mobile → Setu WebView (closes on `SETU_REDIRECT_PREFIX`) → waiting (socket `aa:consent`/`aa:data` + `GET` on every socket connect; events only trigger a re-check) → EMI card (Yes/No, next candidate) → balance + rate → loan saved. Errors and 2.5 min timeout → message + Try again + Use sample data. Web: no WebView, "Open Setu" link + "I've approved".
+- **Checked (web, tunnel):** consent create → approve step → waiting (2 status checks: socket connect + close); sample → ₹44,186 card (SAMPLE badge) → ₹50L, 8.75% → loan 240 months.
+- **Open:** real phone in Expo Go; real approval blocked by Setu outage (T1); A2 link from "Loan added".
 
 ## A1 App shell (done 11 Dec)
 - `mobile/`: Expo SDK 58, expo-router (`src/app`), `Stack.Protected` auth guard. Sign in / create account, JWT in secure store (web: localStorage, dev only), `/auth/me` check on start, 401 → sign out.
