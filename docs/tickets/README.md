@@ -6,13 +6,13 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 ## Shared
 | ID | Owner | Title | Depends | Status |
 |---|---|---|---|---|
-| T0 | all | Revoke leaked Gemini key; add Jest to backend | — | ⬜ |
+| T0 | all | Revoke leaked Gemini key; add Jest to backend | — | 🟨 code done; revoke key in Google console (Omkar) |
 | T1 | Omkar | Atlas M0 + Render deploy from `demo` branch | — | ⬜ |
 
 ## Omkar — Setu
 | ID | Title | Depends | Status |
 |---|---|---|---|
-| T2 | Setu client: token cache, consent/session calls | T0 | ⬜ |
+| T2 | Setu client: token cache, consent/session calls | T0 | ✅ |
 | T3 | `AaConsent` model + `POST/GET /aa/consents` | T2 | ⬜ |
 | T4 | Webhook `/aa/webhook/:secret` + verify + 15 s backup poll | T3 | ⬜ |
 | T5 | Auto session → import (map + dedupe `externalId`) | T4 | ⬜ |
