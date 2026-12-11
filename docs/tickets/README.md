@@ -30,7 +30,7 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 ## Andrew — app
 | ID | Title | Depends | Status |
 |---|---|---|---|
-| A1 | Expo app shell: `mobile/`, expo-router, login, secure-store JWT, API client | — | ⬜ |
+| A1 | Expo app shell: `mobile/`, expo-router, login, secure-store JWT, API client | — | ✅ (built by Omkar) |
 | A2 | "Cut my loan cost" screen: sliders, ₹ + months saved, safe-to-prepay | A1, K2 | ⬜ |
 
 ## Final
@@ -86,6 +86,12 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 - Mobile input → WebView → close on `redirectUrl` → waiting state → EMI card (Yes/No) → balance + rate form → go to A2.
 - Socket listen; on reconnect `GET /aa/consents/:id`. Errors + Try again. "Use sample data".
 - **Done:** works on phone via Expo Go against Render.
+
+## A1 App shell (done 11 Dec)
+- `mobile/`: Expo SDK 58, expo-router (`src/app`), `Stack.Protected` auth guard. Sign in / create account, JWT in secure store (web: localStorage, dev only), `/auth/me` check on start, 401 → sign out.
+- API client `src/lib/api.ts`: base URL from `EXPO_PUBLIC_API_URL` (`mobile/.env`, see `.env.example`), 20 s timeout, backend message shown on errors.
+- **Run:** `cd mobile && npm install && npx expo start` (phone: Expo Go; web: press `w`).
+- **Checked:** tsc, expo-doctor 20/20; on web via tunnel: wrong password message, sign up → Home, reload keeps session, sign out clears token. Not yet on a real phone.
 
 ## K1–K3, A1–A2
 See acceptance criteria in spec + `docs/mobile-redesign-strategy.md` (team split). Test cases: ₹50L, 8.75%, 20y → 240 months, EMI ≈ ₹44,186.
