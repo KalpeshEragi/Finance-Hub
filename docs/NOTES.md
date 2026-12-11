@@ -78,3 +78,20 @@ DEBIT, same amount (±2%), every 25–35 days, 3+ times. "EMI/LOAN/NACH" in narr
 
 ## If asked "what next?"
 Live FIU onboarding, refinance offers from partner banks, push notifications, PDF statement import.
+
+## How the backend is built (talking points)
+- **One step function** `syncConsent`: GET, webhook and backup poll all call it. Idempotent → duplicate webhooks are harmless.
+- **Per-consent lock** (in-memory): webhook + poll racing can't create two Setu sessions. Fine for one Render instance; multi-instance would need a DB lock.
+- **Webhook:** secret in path, constant-time compare, wrong secret → 404. Reply 200 first, work after (Setu has no retries).
+- **Backup poll:** 15 s wait, then every 5 s; 5 min window after consent create (OTP time), 2 min after other steps. Restart cancels old poll.
+- **Dedupe:** unique partial index (userId, externalId); upsert with `$setOnInsert` → re-import adds 0.
+- **EMI rule** = D18; confidence from count, keywords, amount spread; returns reasons the app can show.
+- **Confirm loan:** atomic claim → double tap makes one loan. Tenure from EMI/balance/rate (temp helper until K1).
+- **Sample data:** same flow as Setu, rows tagged `[Sample]`, `source: sample`.
+- **Socket.IO:** JWT on handshake, room `user:<id>`; test proves other users get nothing.
+- **Tests:** Jest + in-memory Mongo + supertest; Setu mocked. 70 tests.
+
+## Setu webhook facts (docs, 11 Dec)
+- Types: `CONSENT_STATUS_UPDATE`, `SESSION_STATUS_UPDATE`. Body has `consentId`, `dataSessionId`, `data.status`.
+- No signature documented; no retries yet → our secret path + re-fetch + backup poll cover it.
+- URL set on Bridge: `https://<render>/aa/webhook/<SETU_WEBHOOK_SECRET>`.
