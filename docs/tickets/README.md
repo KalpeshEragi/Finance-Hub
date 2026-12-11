@@ -7,7 +7,7 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 | ID | Owner | Title | Depends | Status |
 |---|---|---|---|---|
 | T0 | all | Revoke leaked Gemini key; add Jest to backend | — | ✅ |
-| T1 | Omkar | Atlas M0 + Render deploy from `demo` branch | — | 🟨 live at finance-hub-wm9y.onrender.com; Setu env + Bridge URL to check |
+| T1 | Omkar | Atlas M0 + public backend (laptop + Cloudflare tunnel, D8) | — | 🟨 tunnel works, Setu consent 201; Bridge callback URL to update |
 
 ## Omkar — Setu
 | ID | Title | Depends | Status |
@@ -49,6 +49,8 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 - Atlas M0 cluster, IP allow-list for Render. Render web service, env vars from `.env` names, auto-deploy `demo`.
 - Set Bridge webhook/notification URL to `https://<render>/aa/webhook/<secret>`.
 - **Done:** `GET /health` on Render URL works; Atlas connected.
+- **11 Dec:** Setu login 403 from Render (Oregon + Singapore) → moved to laptop + Cloudflare quick tunnel (D8). `node backend/scripts/setu-consent-check.mjs <tunnel-url>` → consent 201.
+- **Run:** `cd backend && npm run build && node dist/main.js`, then `cloudflared tunnel --url http://localhost:3000`. Put new URL in Bridge callback + app.
 
 ## T2 Setu client (`backend/src/services/setu/`)
 - Login, cache token, refresh on expiry/401 once.

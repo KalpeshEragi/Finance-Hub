@@ -13,7 +13,7 @@ User connects their bank with consent, we find their home-loan EMI, and show how
 ## System at a glance
 ```mermaid
 flowchart LR
-  App[Expo app] -- REST + JWT --> API[Backend on Render]
+  App[Expo app] -- REST + JWT --> API[Backend: laptop + tunnel]
   API -- Socket.IO events --> App
   API -- REST + token --> Setu[Setu AA sandbox]
   Setu -- webhook --> API
@@ -74,14 +74,14 @@ DEBIT, same amount (±2%), every 25–35 days, 3+ times. "EMI/LOAN/NACH" in narr
 ## Honest limits
 - Setu **sandbox**, not live. Live needs a regulated FIU + KYC.
 - Loans aren't an AA data type → user confirms balance and rate.
-- Render free sleeps → we wake it before demo.
+- Backend runs on my laptop via a Cloudflare tunnel: Setu sandbox refused Render's servers (403), likely non-Indian IPs. Production would use an Indian cloud region.
 
 ## If asked "what next?"
 Live FIU onboarding, refinance offers from partner banks, push notifications, PDF statement import.
 
 ## How the backend is built (talking points)
 - **One step function** `syncConsent`: GET, webhook and backup poll all call it. Idempotent → duplicate webhooks are harmless.
-- **Per-consent lock** (in-memory): webhook + poll racing can't create two Setu sessions. Fine for one Render instance; multi-instance would need a DB lock.
+- **Per-consent lock** (in-memory): webhook + poll racing can't create two Setu sessions. Fine for one instance; multi-instance would need a DB lock.
 - **Webhook:** secret in path, constant-time compare, wrong secret → 404. Reply 200 first, work after (Setu has no retries).
 - **Backup poll:** 15 s wait, then every 5 s; 5 min window after consent create (OTP time), 2 min after other steps. Restart cancels old poll.
 - **Dedupe:** unique partial index (userId, externalId); upsert with `$setOnInsert` → re-import adds 0.
@@ -94,4 +94,4 @@ Live FIU onboarding, refinance offers from partner banks, push notifications, PD
 ## Setu webhook facts (docs, 11 Dec)
 - Types: `CONSENT_STATUS_UPDATE`, `SESSION_STATUS_UPDATE`. Body has `consentId`, `dataSessionId`, `data.status`.
 - No signature documented; no retries yet → our secret path + re-fetch + backup poll cover it.
-- URL set on Bridge: `https://<render>/aa/webhook/<SETU_WEBHOOK_SECRET>`.
+- URL set on Bridge: `https://<tunnel>/aa/webhook/<SETU_WEBHOOK_SECRET>` (tunnel URL changes per restart).
