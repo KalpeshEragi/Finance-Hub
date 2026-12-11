@@ -159,6 +159,9 @@ The AI Engine is a **stateless Python microservice** that provides deterministic
 | Jest + ts-jest | Backend tests (`npm test`) |
 | supertest | HTTP route tests without a running server |
 | mongodb-memory-server | Throwaway in-memory MongoDB for tests (downloads mongod ~100 MB on first run) |
+| Expo SDK 58 + expo-router | Mobile app in `mobile/` (D23) |
+| expo-secure-store | Stores the JWT on the phone (Keychain / Keystore) |
+| react-native-webview, socket.io-client | Setu approval page + live status (T8) |
 
 ### AI Engine
 | Technology | Purpose |
