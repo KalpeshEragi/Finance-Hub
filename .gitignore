@@ -544,3 +544,12 @@ buck-out/
 .fakebuckversion
 
 # End of https://www.toptal.com/developers/gitignore/api/python,node,react,reactnative,pythonvanilla
+
+# Rough docs
+
+add_asset.md 
+AI_ENGINE_ARCHITECTURE.md
+demo-sms-messages.txt
+investment_readiness_gate.md
+milestones.md
+risk_profile_classifier.md
