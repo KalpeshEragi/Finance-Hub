@@ -7,7 +7,7 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 | ID | Owner | Title | Depends | Status |
 |---|---|---|---|---|
 | T0 | all | Revoke leaked Gemini key; add Jest to backend | — | ✅ |
-| T1 | Omkar | Atlas M0 + Render deploy from `demo` branch | — | ⬜ |
+| T1 | Omkar | Atlas M0 + Render deploy from `demo` branch | — | 🟨 live at finance-hub-wm9y.onrender.com; Setu env + Bridge URL to check |
 
 ## Omkar — Setu
 | ID | Title | Depends | Status |
