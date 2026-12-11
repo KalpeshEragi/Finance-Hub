@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'crypto';
 import { Request, Response, NextFunction } from 'express';
 import { HTTP_STATUS } from '../config/constants';
 import * as aa from '../services/aa.service';
@@ -18,4 +19,25 @@ export async function getConsent(req: Request, res: Response, next: NextFunction
     } catch (error) {
         next(error);
     }
+}
+
+/** Constant-time compare via fixed-length hashes (no length leak). */
+export function secretMatches(given: string, expected: string): boolean {
+    const a = createHash('sha256').update(given).digest();
+    const b = createHash('sha256').update(expected).digest();
+    return timingSafeEqual(a, b);
+}
+
+/**
+ * Public Setu notification endpoint. Wrong/missing secret -> 404 (hide route).
+ * Reply 200 at once; Setu has no retries, so work happens after the reply.
+ */
+export function webhook(req: Request, res: Response): void {
+    const expected = process.env.SETU_WEBHOOK_SECRET;
+    if (!expected || !secretMatches(String(req.params['secret'] ?? ''), expected)) {
+        res.status(HTTP_STATUS.NOT_FOUND).json({ success: false, message: 'Not found' });
+        return;
+    }
+    res.status(HTTP_STATUS.OK).json({ success: true });
+    aa.handleWebhook(req.body).catch((err) => console.error('AA webhook processing failed', (err as Error).message));
 }

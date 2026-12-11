@@ -17,6 +17,7 @@ jest.mock('../src/services/setu/setu.client', () => {
 import app from '../src/app';
 import { signToken } from '../src/utils/jwt';
 import AaConsent from '../src/models/aaConsent.model';
+import { stopAllBackupPolls } from '../src/services/aa.service';
 import { SetuError } from '../src/services/setu/setu.client';
 
 const userId = new Types.ObjectId().toString();
@@ -24,7 +25,10 @@ const otherUserId = new Types.ObjectId().toString();
 const auth = (id = userId) => `Bearer ${signToken({ userId: id, email: `${id}@test.dev` })}`;
 
 beforeAll(() => connectTestDb([AaConsent]));
-afterEach(clearTestDb);
+afterEach(async () => {
+    stopAllBackupPolls();
+    await clearTestDb();
+});
 afterAll(closeTestDb);
 
 describe('POST /aa/consents', () => {
@@ -69,11 +73,13 @@ describe('GET /aa/consents/:id', () => {
     it('refreshes status from Setu and stores it', async () => {
         await seed();
         setuMock.getConsent.mockResolvedValue({ id: 'c-1', status: 'ACTIVE' });
+        setuMock.createSession.mockResolvedValue({ id: 's-1', status: 'PENDING' });
+        setuMock.getSession.mockResolvedValue({ id: 's-1', status: 'PENDING' });
 
         const res = await request(app).get('/aa/consents/c-1').set('Authorization', auth());
 
         expect(res.status).toBe(200);
-        expect(res.body.data).toMatchObject({ consentId: 'c-1', status: 'ACTIVE' });
+        expect(res.body.data).toMatchObject({ consentId: 'c-1', status: 'ACTIVE', sessionId: 's-1', imported: false });
         expect((await AaConsent.findOne({ consentId: 'c-1' }))?.status).toBe('ACTIVE');
     });
 

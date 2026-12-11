@@ -110,7 +110,8 @@ function createApp(): Express {
      */
     app.use((req: Request, _res: Response, next: NextFunction) => {
         if (process.env['NODE_ENV'] !== 'production') {
-            console.log(`📨 ${req.method} ${req.path}`);
+            // Never log the webhook secret in the path.
+            console.log(`📨 ${req.method} ${req.path.replace(/^\/aa\/webhook\/[^/]+/, "/aa/webhook/***")}`);
         }
         next();
     });

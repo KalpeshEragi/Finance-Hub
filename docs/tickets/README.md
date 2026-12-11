@@ -14,7 +14,7 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 |---|---|---|---|
 | T2 | Setu client: token cache, consent/session calls | T0 | ✅ |
 | T3 | `AaConsent` model + `POST/GET /aa/consents` | T2 | ✅ |
-| T4 | Webhook `/aa/webhook/:secret` + verify + 15 s backup poll | T3 | ⬜ |
+| T4 | Webhook `/aa/webhook/:secret` + verify + 15 s backup poll | T3 | ✅ |
 | T5 | Auto session → import (map + dedupe `externalId`) | T4 | ⬜ |
 | T6 | EMI detector + `/emi`, `/confirm-loan`, `/sample` | T5 | ⬜ |
 | T7 | Socket.IO with JWT rooms + events | T3 | ⬜ |
