@@ -15,7 +15,12 @@ import { AppError } from '../middleware/error.middleware';
 import { HTTP_STATUS } from '../config/constants';
 import { getSetuClient, SetuClient, SetuError } from './setu/setu.client';
 import type { SessionResponse } from './setu/setu.types';
-import { importSession } from './aa-import.service';
+import { randomUUID } from 'crypto';
+import { Types } from 'mongoose';
+import Loan from '../models/loan.model';
+import { importSession, mapTransactions, upsertTransactions } from './aa-import.service';
+import { detectEmis, EmiCandidate, remainingTenureMonths } from './emi-detector.service';
+import { buildSampleTransactions } from './aa-sample.data';
 
 const DEFAULT_REDIRECT_URL = 'https://financehub.app/setu/done';
 /** Statuses after which Setu will not change the consent again. */
@@ -48,11 +53,13 @@ export const aaEvents = new EventEmitter();
 
 export type SessionReadyHandler = (doc: IAaConsent, session: SessionResponse) => Promise<{ emi?: unknown } | void>;
 
-/** Default: import transactions (dedupe by bank txnId). */
+/** Default: import transactions (dedupe by bank txnId), then detect EMI. */
 export const defaultSessionReady: SessionReadyHandler = async (doc, session) => {
-    const { inserted, total } = await importSession(doc.userId.toString(), session);
+    const { inserted, total, rows } = await importSession(doc.userId.toString(), session);
     doc.importedCount = total;
-    console.log(`AA import ${doc.consentId}: ${total} txns, ${inserted} new`);
+    doc.emiCandidates = detectEmis(rows);
+    console.log(`AA import ${doc.consentId}: ${total} txns, ${inserted} new, ${doc.emiCandidates.length} EMI candidates`);
+    return { emi: doc.emiCandidates[0] ?? null };
 };
 
 let onSessionReady: SessionReadyHandler = defaultSessionReady;
@@ -71,6 +78,7 @@ export interface ConsentView {
     sessionId?: string;
     sessionStatus?: string;
     imported: boolean;
+    isSample: boolean;
     error?: string;
     updatedAt: Date;
 }
@@ -82,6 +90,7 @@ export function toConsentView(doc: IAaConsent): ConsentView {
         sessionId: doc.sessionId,
         sessionStatus: doc.sessionStatus,
         imported: Boolean(doc.importedAt),
+        isSample: Boolean(doc.isSample),
         error: doc.error,
         updatedAt: doc.updatedAt,
     };
@@ -159,6 +168,106 @@ export async function getConsent(
         console.warn('AA sync failed', consentId, (err as Error).message);
         return toConsentView(doc);
     }
+}
+
+// -----------------------------------------------------------------------------
+// EMI, loan confirm, sample (T6)
+// -----------------------------------------------------------------------------
+
+export async function getEmi(
+    userId: string,
+    consentId: string,
+): Promise<ConsentView & { candidates: EmiCandidate[] }> {
+    const doc = await AaConsent.findOne({ consentId, userId });
+    if (!doc) throw new AppError('Consent not found', HTTP_STATUS.NOT_FOUND, 'CONSENT_NOT_FOUND');
+    return { ...toConsentView(doc), candidates: doc.emiCandidates ?? [] };
+}
+
+export interface ConfirmLoanInput {
+    emiCandidateId?: unknown;
+    outstanding?: unknown;
+    annualRate?: unknown;
+}
+
+/** Create the Loan from a detected EMI + user-entered balance and rate (D21). Once per consent. */
+export async function confirmLoan(userId: string, consentId: string, input: ConfirmLoanInput) {
+    const doc = await AaConsent.findOne({ consentId, userId });
+    if (!doc) throw new AppError('Consent not found', HTTP_STATUS.NOT_FOUND, 'CONSENT_NOT_FOUND');
+
+    const outstanding = Number(input.outstanding);
+    const annualRate = Number(input.annualRate);
+    if (!Number.isFinite(outstanding) || outstanding <= 0 || outstanding > 1e9) {
+        throw new AppError('Enter the outstanding balance in rupees', HTTP_STATUS.BAD_REQUEST, 'INVALID_OUTSTANDING');
+    }
+    if (!Number.isFinite(annualRate) || annualRate <= 0 || annualRate > 30) {
+        throw new AppError('Enter an interest rate between 0 and 30%', HTTP_STATUS.BAD_REQUEST, 'INVALID_RATE');
+    }
+    const emi = doc.emiCandidates.find((c) => c.id === input.emiCandidateId);
+    if (!emi) throw new AppError('Pick a detected EMI', HTTP_STATUS.BAD_REQUEST, 'INVALID_EMI');
+
+    if (doc.loanId) {
+        const existing = await Loan.findOne({ _id: doc.loanId, userId });
+        if (existing) return { loan: existing, created: false };
+    }
+
+    const tenureMonths = remainingTenureMonths(outstanding, annualRate, emi.amount);
+    if (tenureMonths === null) {
+        throw new AppError(
+            'This EMI does not cover the monthly interest. Check the balance and rate.',
+            HTTP_STATUS.BAD_REQUEST,
+            'EMI_TOO_LOW',
+        );
+    }
+
+    const nextPaymentDate = new Date(emi.lastDate);
+    while (nextPaymentDate.getTime() <= Date.now()) nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 1);
+
+    const loan = await Loan.create({
+        userId: new Types.ObjectId(userId),
+        name: doc.isSample ? 'Home loan (sample data)' : 'Home loan (from bank data)',
+        loanType: 'home',
+        principalAmount: outstanding,
+        outstandingAmount: outstanding,
+        interestRate: annualRate,
+        tenureMonths,
+        emiAmount: emi.amount,
+        startDate: emi.firstDate,
+        nextPaymentDate,
+        description: `Detected EMI: ${emi.sampleNarration}`.slice(0, 500),
+    });
+    // Double tap: only the first request may attach its loan.
+    const claimed = await AaConsent.findOneAndUpdate(
+        { _id: doc._id, loanId: { $exists: false } },
+        { loanId: loan._id },
+        { new: true },
+    );
+    if (!claimed) {
+        await Loan.deleteOne({ _id: loan._id });
+        const winner = await AaConsent.findById(doc._id);
+        const existing = winner?.loanId ? await Loan.findOne({ _id: winner.loanId, userId }) : null;
+        if (existing) return { loan: existing, created: false };
+        throw new AppError('Could not save loan. Try again.', HTTP_STATUS.CONFLICT, 'LOAN_CONFLICT');
+    }
+    return { loan, created: true };
+}
+
+/** Load labelled sample transactions and detect EMI, without Setu (D19). */
+export async function loadSample(userId: string): Promise<ConsentView & { candidates: EmiCandidate[] }> {
+    const { rows } = mapTransactions(buildSampleTransactions(), userId, 'sample');
+    await upsertTransactions(rows);
+    const now = new Date();
+    const doc = await AaConsent.create({
+        userId,
+        consentId: `sample-${randomUUID()}`,
+        status: 'ACTIVE',
+        isSample: true,
+        dataFrom: rows[0]?.date ?? now,
+        dataTo: now,
+        importedAt: now,
+        importedCount: rows.length,
+        emiCandidates: detectEmis(rows),
+    });
+    return { ...toConsentView(doc), candidates: doc.emiCandidates };
 }
 
 // -----------------------------------------------------------------------------

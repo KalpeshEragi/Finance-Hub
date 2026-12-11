@@ -5,6 +5,7 @@
 
 import mongoose, { Schema, Document, Types } from 'mongoose';
 import type { ConsentStatus, SessionStatus } from '../services/setu/setu.types';
+import type { EmiCandidate } from '../services/emi-detector.service';
 
 export interface IAaConsent extends Document {
     userId: Types.ObjectId;
@@ -17,6 +18,12 @@ export interface IAaConsent extends Document {
     /** Set once transactions are imported (T5). */
     importedAt?: Date;
     importedCount?: number;
+    /** Detected after import (T6). */
+    emiCandidates: EmiCandidate[];
+    /** Labelled sample data, not from Setu (D19). */
+    isSample: boolean;
+    /** Loan created on confirm (once). */
+    loanId?: Types.ObjectId;
     lastWebhookAt?: Date;
     /** Last time we refreshed from Setu. */
     lastSyncedAt?: Date;
@@ -24,6 +31,22 @@ export interface IAaConsent extends Document {
     createdAt: Date;
     updatedAt: Date;
 }
+
+const emiCandidateSchema = new Schema<EmiCandidate>(
+    {
+        id: { type: String, required: true },
+        amount: { type: Number, required: true },
+        occurrences: Number,
+        avgGapDays: Number,
+        firstDate: Date,
+        lastDate: Date,
+        confidence: Number,
+        reasons: [String],
+        sampleNarration: String,
+        txnIds: [String],
+    },
+    { _id: false },
+);
 
 const aaConsentSchema = new Schema<IAaConsent>(
     {
@@ -36,6 +59,9 @@ const aaConsentSchema = new Schema<IAaConsent>(
         sessionStatus: { type: String },
         importedAt: { type: Date },
         importedCount: { type: Number },
+        emiCandidates: { type: [emiCandidateSchema], default: [] },
+        isSample: { type: Boolean, default: false },
+        loanId: { type: Schema.Types.ObjectId, ref: 'Loan' },
         lastWebhookAt: { type: Date },
         lastSyncedAt: { type: Date },
         error: { type: String },

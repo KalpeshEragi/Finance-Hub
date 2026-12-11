@@ -89,9 +89,8 @@ export async function upsertTransactions(rows: MappedTransaction[]): Promise<{ i
 export async function importSession(
     userId: string,
     session: SessionResponse,
-): Promise<{ inserted: number; total: number; skipped: number; txns: SetuTransaction[] }> {
-    const txns = extractTransactions(session);
-    const { rows, skipped } = mapTransactions(txns, userId);
+): Promise<{ inserted: number; total: number; skipped: number; rows: MappedTransaction[] }> {
+    const { rows, skipped } = mapTransactions(extractTransactions(session), userId);
     const { inserted } = await upsertTransactions(rows);
-    return { inserted, total: rows.length, skipped, txns };
+    return { inserted, total: rows.length, skipped, rows };
 }

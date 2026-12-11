@@ -21,6 +21,33 @@ export async function getConsent(req: Request, res: Response, next: NextFunction
     }
 }
 
+export async function getEmi(req: Request, res: Response, next: NextFunction) {
+    try {
+        const data = await aa.getEmi(req.user!.userId, String(req.params['id']));
+        res.status(HTTP_STATUS.OK).json({ success: true, data });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function confirmLoan(req: Request, res: Response, next: NextFunction) {
+    try {
+        const { loan, created } = await aa.confirmLoan(req.user!.userId, String(req.params['id']), req.body ?? {});
+        res.status(created ? HTTP_STATUS.CREATED : HTTP_STATUS.OK).json({ success: true, data: { loan } });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function loadSample(req: Request, res: Response, next: NextFunction) {
+    try {
+        const data = await aa.loadSample(req.user!.userId);
+        res.status(HTTP_STATUS.CREATED).json({ success: true, data });
+    } catch (error) {
+        next(error);
+    }
+}
+
 /** Constant-time compare via fixed-length hashes (no length leak). */
 export function secretMatches(given: string, expected: string): boolean {
     const a = createHash('sha256').update(given).digest();
