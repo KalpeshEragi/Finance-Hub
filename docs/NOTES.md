@@ -95,3 +95,11 @@ Live FIU onboarding, refinance offers from partner banks, push notifications, PD
 - Types: `CONSENT_STATUS_UPDATE`, `SESSION_STATUS_UPDATE`. Body has `consentId`, `dataSessionId`, `data.status`.
 - No signature documented; no retries yet → our secret path + re-fetch + backup poll cover it.
 - URL set on Bridge: `https://<tunnel>/aa/webhook/<SETU_WEBHOOK_SECRET>` (tunnel URL changes per restart).
+
+## Setu integration: what we tried (story for interview)
+1. **Built it properly:** Setu client (token cache, retry on 401), consent API, webhook with secret URL, backup poll, import with dedupe, EMI detection. 71 tests, Setu mocked.
+2. **Deployed to Render (US, then Singapore):** health OK, but Setu login → 403. Same keys work from my laptop → Setu sandbox seems to block non-Indian servers.
+3. **Moved backend to laptop + Cloudflare tunnel** (free public URL). Consent create via tunnel → 201. Setu reachable.
+4. **Approval step failed on Setu's side:** approval page redirects to `aa-staging.setu.co`, which has no DNS record (11 Dec). So no consent can be approved → no real webhook/data.
+5. **Fallback = sample data:** same pipeline (import → EMI detect → confirm loan), rows tagged `[Sample]`. Demo shows the real flow; Setu swaps in when their sandbox is back.
+- **Lesson:** design for third-party failure — mock in tests, sample-data path, clear source labels.
