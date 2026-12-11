@@ -425,7 +425,7 @@ async function callSetu<T>(fn: () => Promise<T>): Promise<T> {
         return await fn();
     } catch (err) {
         if (err instanceof SetuError) {
-            console.error('Setu error', err.status, JSON.stringify(err.body ?? '').slice(0, 300));
+            console.error('Setu error', err.message, JSON.stringify(err.body ?? '').slice(0, 300));
             throw new AppError('Bank connection failed. Try again.', HTTP_STATUS.BAD_GATEWAY, 'SETU_ERROR');
         }
         throw err;
