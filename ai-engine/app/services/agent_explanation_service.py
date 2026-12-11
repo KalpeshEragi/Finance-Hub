@@ -32,7 +32,7 @@ from app.models.agent_explanation import (
 # =============================================================================
 
 # Gemini API Configuration
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "AIzaSyAuQ3caLyVvd3HIb2KRmwyIc0Z-jHQL9c0")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")  # set in env; never hardcode
 USE_LLM_ENHANCEMENT = os.getenv("USE_LLM_ENHANCEMENT", "true").lower() == "true"
 
 # Configure Gemini
