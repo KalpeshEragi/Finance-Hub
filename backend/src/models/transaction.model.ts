@@ -179,6 +179,18 @@ const transactionSchema = new Schema<ITransaction, TransactionModel>(
             trim: true,
             index: true,
         },
+
+        // Where the row came from; `externalId` is the bank's id (dedupe key).
+        source: {
+            type: String,
+            enum: ['manual', 'sms', 'setu', 'sample'],
+            default: 'manual',
+        },
+
+        externalId: {
+            type: String,
+            trim: true,
+        },
     },
     {
         /**
@@ -219,6 +231,12 @@ transactionSchema.index({ userId: 1, category: 1 });
  * User + Type for income vs expense queries.
  */
 transactionSchema.index({ userId: 1, type: 1, date: -1 });
+
+/** Re-importing bank data can't create duplicates (D5). Manual rows have no externalId. */
+transactionSchema.index(
+    { userId: 1, externalId: 1 },
+    { unique: true, partialFilterExpression: { externalId: { $type: 'string' } } },
+);
 
 // =============================================================================
 // STATIC METHODS

@@ -28,6 +28,8 @@ import { Document, Types } from 'mongoose';
  */
 export type TransactionType = 'income' | 'expense';
 
+export type TransactionSource = 'manual' | 'sms' | 'setu' | 'sample';
+
 /**
  * @interface ITransactionBase
  * @description Base transaction properties without Mongoose fields.
@@ -76,6 +78,10 @@ export interface ITransactionBase {
 
     /** Tax section tag (e.g., '80C', '80D') for tax-saving instruments */
     taxSection?: string;
+
+    source?: TransactionSource;
+
+    externalId?: string;
 }
 
 /**

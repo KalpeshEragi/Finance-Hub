@@ -15,6 +15,7 @@ import { AppError } from '../middleware/error.middleware';
 import { HTTP_STATUS } from '../config/constants';
 import { getSetuClient, SetuClient, SetuError } from './setu/setu.client';
 import type { SessionResponse } from './setu/setu.types';
+import { importSession } from './aa-import.service';
 
 const DEFAULT_REDIRECT_URL = 'https://financehub.app/setu/done';
 /** Statuses after which Setu will not change the consent again. */
@@ -47,7 +48,14 @@ export const aaEvents = new EventEmitter();
 
 export type SessionReadyHandler = (doc: IAaConsent, session: SessionResponse) => Promise<{ emi?: unknown } | void>;
 
-let onSessionReady: SessionReadyHandler = async () => undefined;
+/** Default: import transactions (dedupe by bank txnId). */
+export const defaultSessionReady: SessionReadyHandler = async (doc, session) => {
+    const { inserted, total } = await importSession(doc.userId.toString(), session);
+    doc.importedCount = total;
+    console.log(`AA import ${doc.consentId}: ${total} txns, ${inserted} new`);
+};
+
+let onSessionReady: SessionReadyHandler = defaultSessionReady;
 
 export function setSessionReadyHandler(handler: SessionReadyHandler): void {
     onSessionReady = handler;

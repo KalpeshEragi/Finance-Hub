@@ -16,6 +16,7 @@ export interface IAaConsent extends Document {
     sessionStatus?: SessionStatus;
     /** Set once transactions are imported (T5). */
     importedAt?: Date;
+    importedCount?: number;
     lastWebhookAt?: Date;
     /** Last time we refreshed from Setu. */
     lastSyncedAt?: Date;
@@ -34,6 +35,7 @@ const aaConsentSchema = new Schema<IAaConsent>(
         sessionId: { type: String, index: true, sparse: true },
         sessionStatus: { type: String },
         importedAt: { type: Date },
+        importedCount: { type: Number },
         lastWebhookAt: { type: Date },
         lastSyncedAt: { type: Date },
         error: { type: String },
