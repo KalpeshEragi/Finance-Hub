@@ -131,11 +131,7 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
 // INDEXES
 // =============================================================================
 
-/**
- * @description Email index for fast lookups during authentication.
- * Unique constraint is already set on the field, this ensures optimal query performance.
- */
-userSchema.index({ email: 1 });
+// Email index comes from `unique: true` on the field (a second index here caused a duplicate-index warning).
 
 // =============================================================================
 // MIDDLEWARE (HOOKS)

@@ -34,7 +34,7 @@ router.get('/live', async (req: Request, res: Response, next: NextFunction) => {
 
         const data = await getLiveStockData(symbols);
 
-        res.json({
+        return res.json({
             success: true,
             data: {
                 stocks: data,
@@ -43,7 +43,7 @@ router.get('/live', async (req: Request, res: Response, next: NextFunction) => {
             },
         });
     } catch (error) {
-        next(error);
+        return next(error);
     }
 });
 
@@ -53,7 +53,7 @@ router.get('/live', async (req: Request, res: Response, next: NextFunction) => {
  */
 router.get('/quote/:symbol', async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { symbol } = req.params;
+        const symbol = String(req.params['symbol'] ?? '');
 
         if (!symbol) {
             return res.status(400).json({
@@ -71,12 +71,12 @@ router.get('/quote/:symbol', async (req: Request, res: Response, next: NextFunct
             });
         }
 
-        res.json({
+        return res.json({
             success: true,
             data: quote,
         });
     } catch (error) {
-        next(error);
+        return next(error);
     }
 });
 
@@ -85,7 +85,7 @@ router.get('/quote/:symbol', async (req: Request, res: Response, next: NextFunct
  * @description Get list of default trending symbols
  */
 router.get('/trending', (_req: Request, res: Response) => {
-    res.json({
+    return res.json({
         success: true,
         data: {
             symbols: DEFAULT_TRENDING_SYMBOLS,
