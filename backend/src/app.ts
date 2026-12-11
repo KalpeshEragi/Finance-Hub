@@ -49,6 +49,7 @@ import agentExplanationRoutes from './routes/agent-explanation.routes';
 import stockMarketRoutes from './routes/stock-market.routes';
 import emergencyShieldRoutes from './routes/emergency-shield.routes';
 import balanceRoutes from './routes/balance.routes';
+import aaRoutes from './routes/aa.routes';
 import { getRegisteredRoutes } from './utils/routeRegistry'
 
 // Import middleware
@@ -226,6 +227,8 @@ function createApp(): Express {
 
     // Balance - Ledger-Correct Accounting (protected)
     app.use('/balance', balanceRoutes);
+
+    app.use('/aa', aaRoutes);
 
     // ===========================================================================
     // DEVELOPMENT UTILITIES
