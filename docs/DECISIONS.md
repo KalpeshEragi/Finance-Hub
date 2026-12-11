@@ -37,11 +37,12 @@ Grill session, 11 Dec 2026. Each entry: decision, why, other options.
 - **Why:** fast, versioned with code, readable offline.
 - **Other options:** GitHub issues; both.
 
-## D8. Hosting: Render free (deployed backend)
-- **Decision:** deploy backend to Render free; wake it ~2 min before the demo.
-- **Why:** gives Setu a fixed public webhook URL; free.
-- **Other options:** ngrok (free/static domain), Render Starter ($7, no sleep), Railway.
-- **Risk:** cold start ~50 s. Upgrade if it feels risky.
+## D8. Hosting: laptop + Cloudflare quick tunnel (changed 11 Dec)
+- **Decision:** run the backend on Omkar's laptop (India); expose it with `cloudflared tunnel --url http://localhost:3000`. DB stays Atlas.
+- **Why:** Setu sandbox login returns 403 from Render (Oregon and Singapore), but works from the laptop. Likely Setu blocks non-Indian IPs (assumption, not confirmed by Setu).
+- **Other options:** ngrok free static domain (needs account), Indian cloud region (e.g. AWS Mumbai, costs), ask Setu to allow Render.
+- **Risk:** quick-tunnel URL changes on each restart → update Bridge callback + app base URL; laptop must stay on during demo.
+- **Was:** Render free (`finance-hub-wm9y`, still up for `/health`, Setu calls fail there).
 
 ## D9. Database: MongoDB Atlas M0
 - **Why:** deployed backend needs a reachable DB; Atlas is a replica set, which Kalpesh's atomic loan updates need.
