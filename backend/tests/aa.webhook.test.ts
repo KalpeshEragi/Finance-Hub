@@ -50,6 +50,13 @@ describe('webhook secret', () => {
         expect((await AaConsent.findOne({ consentId: 'c-1' }))?.lastWebhookAt).toBeUndefined();
     });
 
+    it('accepts an extra path after the secret', async () => {
+        const res = await request(app).post('/aa/webhook/test-webhook-secret/notifications').send({ consentId: 'nope' });
+        expect(res.status).toBe(200);
+        const bad = await request(app).post('/aa/webhook/wrong/notifications').send({});
+        expect(bad.status).toBe(404);
+    });
+
     it('compares secrets correctly', () => {
         expect(secretMatches('abc', 'abc')).toBe(true);
         expect(secretMatches('abd', 'abc')).toBe(false);
