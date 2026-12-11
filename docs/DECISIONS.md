@@ -99,3 +99,5 @@ Grill session, 11 Dec 2026. Each entry: decision, why, other options.
 
 ## D24. Tests: Jest in backend
 - Unit tests: mapper, EMI detector, webhook handler (Setu mocked). One manual sandbox run.
+- **Test deps (11 Dec):** `jest` + `ts-jest` (TS tests), `supertest` (call routes in-process), `mongodb-memory-server` (real Mongo in memory, so unique-index dedupe is really tested). Dev-only; never shipped.
+- Tests live in `backend/tests/`, config `jest.config.js` + `tsconfig.test.json`. Run: `cd backend && npm test`.

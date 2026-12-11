@@ -155,6 +155,10 @@ The AI Engine is a **stateless Python microservice** that provides deterministic
 | bcrypt | Password hashing |
 | Axios | HTTP client for AI Engine |
 | cookie-parser | Cookie-based auth |
+| Socket.IO | Realtime bank-connect events to the app |
+| Jest + ts-jest | Backend tests (`npm test`) |
+| supertest | HTTP route tests without a running server |
+| mongodb-memory-server | Throwaway in-memory MongoDB for tests (downloads mongod ~100 MB on first run) |
 
 ### AI Engine
 | Technology | Purpose |

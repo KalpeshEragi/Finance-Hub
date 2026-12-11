@@ -6,7 +6,7 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 ## Shared
 | ID | Owner | Title | Depends | Status |
 |---|---|---|---|---|
-| T0 | all | Revoke leaked Gemini key; add Jest to backend | — | 🟨 code done; revoke key in Google console (Omkar) |
+| T0 | all | Revoke leaked Gemini key; add Jest to backend | — | ✅ |
 | T1 | Omkar | Atlas M0 + Render deploy from `demo` branch | — | ⬜ |
 
 ## Omkar — Setu
