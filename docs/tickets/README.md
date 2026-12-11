@@ -7,7 +7,7 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 | ID | Owner | Title | Depends | Status |
 |---|---|---|---|---|
 | T0 | all | Revoke leaked Gemini key; add Jest to backend | — | ✅ |
-| T1 | Omkar | Atlas M0 + public backend (laptop + Cloudflare tunnel, D8) | — | 🟨 tunnel works, Setu consent 201; Bridge callback URL to update |
+| T1 | Omkar | Atlas M0 + public backend (laptop + Cloudflare tunnel, D8) | — | 🟨 tunnel + consent 201 + sample flow OK; Setu approval host down (`aa-staging.setu.co` no DNS) |
 
 ## Omkar — Setu
 | ID | Title | Depends | Status |
@@ -51,6 +51,7 @@ Status: ⬜ todo · 🟨 doing · ✅ done
 - **Done:** `GET /health` on Render URL works; Atlas connected.
 - **11 Dec:** Setu login 403 from Render (Oregon + Singapore) → moved to laptop + Cloudflare quick tunnel (D8). `node backend/scripts/setu-consent-check.mjs <tunnel-url>` → consent 201.
 - **Run:** `cd backend && npm run build && node dist/main.js`, then `cloudflared tunnel --url http://localhost:3000`. Put new URL in Bridge callback + app.
+- **11 Dec, later:** Bridge callback set to tunnel. Approval page redirects to `aa-staging.setu.co` (no DNS) → can't approve, no real webhook yet. Sample flow via tunnel OK: sample 201 → EMI ₹44,186 top → confirm loan 201, repeat 200 (no duplicate). SIP ₹10,000 also listed (fits D18; user picks).
 
 ## T2 Setu client (`backend/src/services/setu/`)
 - Login, cache token, refresh on expiry/401 once.
